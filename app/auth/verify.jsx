@@ -2,14 +2,38 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Image, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from "expo-router";
+import { useAuth } from "../../context/AuthContext";
+
+import { useLocalSearchParams } from "expo-router";
+
 
 export default function OTPScreen() {
+  const { verifyOtp, loading } = useAuth();
   const [otp, setOtp] = useState('');
+  const { phone } = useLocalSearchParams();
+  const handleVerifyOtp = async () => {
+
+    if (otp.length !== 6) {
+      alert("Enter valid OTP");
+      return;
+    }
+
+    const data = await verifyOtp(
+      phone,
+      otp
+    );
+
+    console.log(data);
+
+    if (data) {
+      router.push("/auth/register");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.inner}
       >
         {/* Top Version Text */}
@@ -18,8 +42,8 @@ export default function OTPScreen() {
 
         {/* Logo Section */}
         <View style={styles.logoContainer}>
-          <Image 
-            source={require("../../assets/images/logo1.png")} 
+          <Image
+            source={require("../../assets/images/logo1.png")}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -47,7 +71,7 @@ export default function OTPScreen() {
         </View>
 
         {/* Next Button */}
-        <TouchableOpacity style={styles.button} activeOpacity={0.8}onPress={() => router.push("/auth/register")}>
+        <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={handleVerifyOtp}>
           <Text style={styles.buttonText}>આગળ</Text>
         </TouchableOpacity>
 

@@ -1,44 +1,131 @@
 import React, { useState } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  TextInput, 
-  TouchableOpacity, 
-  SafeAreaView, 
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  SafeAreaView,
   ScrollView,
-  StatusBar
+  StatusBar,
+  Alert
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from "expo-router";
 
 export default function App() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [stateName, setStateName] = useState('');
+  const [district, setDistrict] = useState('');
+  const [taluka, setTaluka] = useState('');
+  const [village, setVillage] = useState('');
+  const [address, setAddress] = useState('');
   const [agree, setAgree] = useState(false);
+  const [errors, setErrors] = useState({});
 
   // Input Field Component
-  const InputField = ({ label, value, isPicker = false, placeholder = "" }) => (
+  const InputField = ({ label, value, onChangeText, error, isPicker = false, placeholder = "", keyboardType = "default" }) => (
     <View style={styles.inputContainer}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <TouchableOpacity activeOpacity={isPicker ? 0.7 : 1} style={styles.inputWrapper}>
         <TextInput
           style={styles.input}
           value={value}
+          onChangeText={onChangeText}
           placeholder={placeholder}
-          editable={!isPicker}
+          editable={true}
           placeholderTextColor="#999"
+          keyboardType={keyboardType}
         />
         {isPicker && (
           <Ionicons name="chevron-forward" size={20} color="#333" />
         )}
       </TouchableOpacity>
-      <View style={styles.underline} />
+      <View style={[styles.underline, error && styles.underlineError]} />
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
+
+  const handleTextChange = (fieldName, setter, requiredMsg) => (text) => {
+    setter(text);
+    if (!text.trim()) {
+      setErrors(prev => ({ ...prev, [fieldName]: requiredMsg }));
+    } else {
+      setErrors(prev => ({ ...prev, [fieldName]: null }));
+    }
+  };
+
+  const handleRegister = () => {
+    let tempErrors = {};
+    if (!firstName.trim()) {
+      tempErrors.firstName = "નામ દાખલ કરવું ફરજિયાત છે.";
+    } else if (firstName.trim().length < 2) {
+      tempErrors.firstName = "નામ ઓછામાં ઓછું ૨ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    if (!lastName.trim()) {
+      tempErrors.lastName = "અટક દાખલ કરવું ફરજિયાત છે.";
+    } else if (lastName.trim().length < 2) {
+      tempErrors.lastName = "અટક ઓછીમાં ઓછી ૨ અક્ષરની હોવી જોઈએ.";
+    }
+
+    if (!mobile.trim()) {
+      tempErrors.mobile = "મોબાઈલ નંબર દાખલ કરવો ફરજિયાત છે.";
+    } else if (mobile.trim().length < 10) {
+      tempErrors.mobile = "મોબાઈલ નંબર ઓછામાં ઓછો ૧૦ અંકોનો હોવો જોઈએ.";
+    }
+
+    if (!stateName.trim()) {
+      tempErrors.stateName = "રાજ્ય પસંદ કરવું/દાખલ કરવું ફરજિયાત છે.";
+    } else if (stateName.trim().length < 2) {
+      tempErrors.stateName = "રાજ્યનું નામ ઓછામાં ઓછું ૨ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    if (!district.trim()) {
+      tempErrors.district = "જીલ્લો પસંદ કરવો/દાખલ કરવો ફરજિયાત છે.";
+    } else if (district.trim().length < 2) {
+      tempErrors.district = "જીલ્લાનું નામ ઓછામાં ઓછું ૨ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    if (!taluka.trim()) {
+      tempErrors.taluka = "તાલુકા પસંદ કરવો/દાખલ કરવું ફરજિયાત છે.";
+    } else if (taluka.trim().length < 2) {
+      tempErrors.taluka = "તાલુકાનું નામ ઓછામાં ઓછું ૨ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    if (!village.trim()) {
+      tempErrors.village = "ગામ પસંદ કરવું/દાખલ કરવું ફરજિયાત છે.";
+    } else if (village.trim().length < 2) {
+      tempErrors.village = "ગામનું નામ ઓછામાં ઓછું ૨ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    if (!address.trim()) {
+      tempErrors.address = "સરનામું દાખલ કરવું ફરજિયાત છે.";
+    } else if (address.trim().length < 4) {
+      tempErrors.address = "સરનામું ઓછામાં ઓછું ૪ અક્ષરનું હોવું જોઈએ.";
+    }
+
+    setErrors(tempErrors);
+
+    if (Object.keys(tempErrors).length > 0) {
+      Alert.alert("ભૂલ", "કૃપા કરીને બધી વિગતો યોગ્ય રીતે ભરો.");
+      return;
+    }
+
+    if (!agree) {
+      Alert.alert("ભૂલ", "કૃપા કરીને નિયમો અને શરતો સ્વીકારો.");
+      return;
+    }
+
+    router.push("/auth/condition");
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#E7F2E4" />
-      
+
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>નોંધણી</Text>
@@ -46,21 +133,21 @@ export default function App() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* અગાઉના ફિલ્ડ્સ */}
-        <InputField label="નામ" value="Nishant" />
-        <InputField label="અટક" value="Talaviya" />
-        <InputField label="મોબાઈલ નંબર" value="+918511283223" />
-        <InputField label="રાજ્ય" value="ગુજરાત" isPicker={true} />
-        <InputField label="જીલ્લો" value="ગીર સોમનાથ" isPicker={true} />
+        <InputField label="નામ" value={firstName} onChangeText={handleTextChange('firstName', setFirstName, "નામ દાખલ કરવું ફરજિયાત છે.")} placeholder="નામ દાખલ કરો" error={errors.firstName} />
+        <InputField label="અટક" value={lastName} onChangeText={handleTextChange('lastName', setLastName, "અટક દાખલ કરવું ફરજિયાત છે.")} placeholder="અટક દાખલ કરો" error={errors.lastName} />
+        <InputField label="મોબાઈલ નંબર" value={mobile} onChangeText={handleTextChange('mobile', setMobile, "મોબાઈલ નંબર દાખલ કરવો ફરજિયાત છે.")} placeholder="મોબાઈલ નંબર દાખલ કરો" keyboardType="phone-pad" error={errors.mobile} />
+        <InputField label="રાજ્ય" value={stateName} onChangeText={handleTextChange('stateName', setStateName, "રાજ્ય પસંદ કરવું/દાખલ કરવું ફરજિયાત છે.")} placeholder="રાજ્ય દાખલ કરો" isPicker={true} error={errors.stateName} />
+        <InputField label="જીલ્લો" value={district} onChangeText={handleTextChange('district', setDistrict, "જીલ્લો પસંદ કરવો/દાખલ કરવો ફરજિયાત છે.")} placeholder="જીલ્લો દાખલ કરો" isPicker={true} error={errors.district} />
 
         {/* નવા ઉમેરાયેલા ફિલ્ડ્સ (બીજા ફોટા મુજબ) */}
-        <InputField label="તાલુકા" value="તલાલા" isPicker={true} />
-        <InputField label="ગામ" value="માધુપુર જાંબુર" isPicker={true} />
-        <InputField label="સરનામું" value="Madhupur Gir" />
+        <InputField label="તાલુકા" value={taluka} onChangeText={handleTextChange('taluka', setTaluka, "તાલુકા પસંદ કરવો/દાખલ કરવું ફરજિયાત છે.")} placeholder="તાલુકા દાખલ કરો" isPicker={true} error={errors.taluka} />
+        <InputField label="ગામ" value={village} onChangeText={handleTextChange('village', setVillage, "ગામ પસંદ કરવું/દાખલ કરવું ફરજિયાત છે.")} placeholder="ગામ દાખલ કરો" isPicker={true} error={errors.village} />
+        <InputField label="સરનામું" value={address} onChangeText={handleTextChange('address', setAddress, "સરનામું દાખલ કરવું ફરજિયાત છે.")} placeholder="સરનામું દાખલ કરો" error={errors.address} />
 
         {/* Terms and Conditions Section */}
         <View style={styles.checkboxSection}>
-          <TouchableOpacity 
-            style={[styles.checkbox, agree && styles.checkboxChecked]} 
+          <TouchableOpacity
+            style={[styles.checkbox, agree && styles.checkboxChecked]}
             onPress={() => setAgree(!agree)}
           >
             {agree && <Ionicons name="checkmark" size={16} color="white" />}
@@ -77,7 +164,7 @@ export default function App() {
         </TouchableOpacity>
 
         {/* Submit Button */}
-        <TouchableOpacity style={styles.submitButton} onPress={() => router.push("/auth/condition")}>
+        <TouchableOpacity style={styles.submitButton} onPress={handleRegister}>
           <Text style={styles.submitButtonText}>નોંધણી</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -104,7 +191,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
   },
-  
+
   scrollContent: {
     padding: 20,
   },
@@ -131,6 +218,14 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: '#ccc',
     marginTop: 2,
+  },
+  underlineError: {
+    backgroundColor: '#D32F2F',
+  },
+  errorText: {
+    color: '#D32F2F',
+    fontSize: 12,
+    marginTop: 4,
   },
   checkboxSection: {
     flexDirection: 'row',
@@ -169,8 +264,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 30,
     alignItems: 'center',
-     borderWidth: 1,
-     borderColor: '#4CAF50',
+    borderWidth: 1,
+    borderColor: '#4CAF50',
   },
   submitButtonText: {
     color: '#005843',

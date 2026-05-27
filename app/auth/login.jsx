@@ -2,9 +2,32 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Image, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from "expo-router";
-
+import { useAuth } from "../../context/AuthContext";
 export default function LoginScreen() {
+  const { loginUser, loading } = useAuth();
+
   const [phoneNumber, setPhoneNumber] = useState('');
+  const handleLogin = async () => {
+
+  if (phoneNumber.length !== 10) {
+    alert("Enter valid mobile number");
+    return;
+  }
+
+  const data = await loginUser(phoneNumber);
+
+  console.log(data);
+
+  if (data) {
+
+    router.push({
+      pathname: "/auth/verify",
+      params: {
+        phone: phoneNumber,
+      },
+    });
+  }
+};
 
   return (
     <SafeAreaView style={styles.container}>
@@ -46,7 +69,7 @@ export default function LoginScreen() {
         </View>
 
         {/* Submit Button */}
-        <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={() => router.push("/auth/verify")}>
+        <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={handleLogin}>
           <Text style={styles.buttonText}>એસએમએસ દ્વારા કોડ મેળવો</Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>
