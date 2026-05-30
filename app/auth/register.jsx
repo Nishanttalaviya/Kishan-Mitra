@@ -8,12 +8,38 @@ import {
   SafeAreaView,
   ScrollView,
   StatusBar,
-  Alert
+  Alert,
+  ActivityIndicator
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from "expo-router";
+import { useAuth } from "../../context/AuthContext";
+
+// Input Field Component - defined outside to prevent re-creation on every render
+const InputField = ({ label, value, onChangeText, error, isPicker = false, placeholder = "", keyboardType = "default" }) => (
+  <View style={styles.inputContainer}>
+    {label ? <Text style={styles.label}>{label}</Text> : null}
+    <TouchableOpacity activeOpacity={isPicker ? 0.7 : 1} style={styles.inputWrapper}>
+      <TextInput
+        style={styles.input}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        editable={true}
+        placeholderTextColor="#999"
+        keyboardType={keyboardType}
+      />
+      {isPicker && (
+        <Ionicons name="chevron-forward" size={20} color="#333" />
+      )}
+    </TouchableOpacity>
+    <View style={[styles.underline, error && styles.underlineError]} />
+    {error ? <Text style={styles.errorText}>{error}</Text> : null}
+  </View>
+);
 
 export default function App() {
+  const { updateProfile, loading } = useAuth();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -25,29 +51,6 @@ export default function App() {
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Input Field Component
-  const InputField = ({ label, value, onChangeText, error, isPicker = false, placeholder = "", keyboardType = "default" }) => (
-    <View style={styles.inputContainer}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
-      <TouchableOpacity activeOpacity={isPicker ? 0.7 : 1} style={styles.inputWrapper}>
-        <TextInput
-          style={styles.input}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          editable={true}
-          placeholderTextColor="#999"
-          keyboardType={keyboardType}
-        />
-        {isPicker && (
-          <Ionicons name="chevron-forward" size={20} color="#333" />
-        )}
-      </TouchableOpacity>
-      <View style={[styles.underline, error && styles.underlineError]} />
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-    </View>
-  );
-
   const handleTextChange = (fieldName, setter, requiredMsg) => (text) => {
     setter(text);
     if (!text.trim()) {
@@ -57,7 +60,7 @@ export default function App() {
     }
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     let tempErrors = {};
     if (!firstName.trim()) {
       tempErrors.firstName = "નામ દાખલ કરવું ફરજિયાત છે.";
@@ -119,7 +122,24 @@ export default function App() {
       return;
     }
 
-    router.push("/auth/condition");
+    const profileData = {
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
+      mobile_no: mobile.trim(),
+      state: stateName.trim(),
+      district: district.trim(),
+      taluka: taluka.trim(),
+      village: village.trim(),
+      address: address.trim(),
+    };
+
+    const data = await updateProfile(profileData);
+
+    if (data && data.status) {
+      router.push("/auth/condition");
+    } else {
+      Alert.alert("ભૂલ", data?.msg || "પ્રોફાઇલ અપડેટ કરવામાં નિષ્ફળ.");
+    }
   };
 
   return (
@@ -164,8 +184,12 @@ export default function App() {
         </TouchableOpacity>
 
         {/* Submit Button */}
-        <TouchableOpacity style={styles.submitButton} onPress={handleRegister}>
-          <Text style={styles.submitButtonText}>નોંધણી</Text>
+        <TouchableOpacity style={styles.submitButton} onPress={handleRegister} disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color="#005843" />
+          ) : (
+            <Text style={styles.submitButtonText}>નોંધણી</Text>
+          )}
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

@@ -69,11 +69,38 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // UPDATE PROFILE (Register Page)
+  const updateProfile = async (profileData) => {
+
+    try {
+
+      setLoading(true);
+
+      const response = await api.post(
+        "/users/updateprofile",
+        profileData
+      );
+
+      return response.data;
+
+    } catch (error) {
+
+      console.log(
+        error.response?.data || error.message
+      );
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
         loginUser,
         verifyOtp,
+        updateProfile,
         loading,
       }}
     >
